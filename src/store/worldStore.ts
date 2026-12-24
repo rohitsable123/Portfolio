@@ -21,6 +21,7 @@ interface WorldStore {
   selectedProjectId: string | null;
   selectedSkillId: string | null;
   lightboxItem: LightboxItem | null;
+  panelExpanded: boolean;
 
   // Session progress
   visitedLocations: LocationId[];
@@ -57,6 +58,7 @@ interface WorldStore {
 
   setSelectedProjectId: (id: string | null) => void;
   setSelectedSkillId: (id: string | null) => void;
+  setPanelExpanded: (expanded: boolean) => void;
   openLightbox: (item: LightboxItem) => void;
   closeLightbox: () => void;
 
@@ -94,6 +96,7 @@ export const useWorldStore = create<WorldStore>((set, get) => ({
   selectedProjectId: null,
   selectedSkillId: null,
   lightboxItem: null,
+  panelExpanded: false,
 
   visitedLocations: [],
   loadingComplete: false,
@@ -130,7 +133,10 @@ export const useWorldStore = create<WorldStore>((set, get) => ({
       cameraState: 'TRANSITIONING',
       visitedLocations: nextVisited,
       selectedProjectId: null,
+      panelExpanded: false,
       settingsOpen: false,
+      helpOpen: false,
+      terminalOpen: false,
     });
   },
 
@@ -138,6 +144,7 @@ export const useWorldStore = create<WorldStore>((set, get) => ({
     set({
       activeLocation: null,
       selectedProjectId: null,
+      panelExpanded: false,
       cameraState: 'RETURNING',
       tourActive: false,
       tourPaused: false,
@@ -148,6 +155,7 @@ export const useWorldStore = create<WorldStore>((set, get) => ({
     set((s) => ({
       activeLocation: null,
       selectedProjectId: null,
+      panelExpanded: false,
       cameraState: 'RETURNING',
       tourActive: false,
       tourPaused: false,
@@ -168,6 +176,7 @@ export const useWorldStore = create<WorldStore>((set, get) => ({
 
   setSelectedProjectId: (selectedProjectId) => set({ selectedProjectId }),
   setSelectedSkillId: (selectedSkillId) => set({ selectedSkillId }),
+  setPanelExpanded: (panelExpanded) => set({ panelExpanded }),
   openLightbox: (lightboxItem) => set({ lightboxItem }),
   closeLightbox: () => set({ lightboxItem: null }),
 
@@ -196,11 +205,25 @@ export const useWorldStore = create<WorldStore>((set, get) => ({
       recruiterMode,
       tourActive: recruiterMode ? false : get().tourActive,
       settingsOpen: false,
+      helpOpen: false,
+      terminalOpen: false,
     }),
 
-  setSettingsOpen: (settingsOpen) => set({ settingsOpen }),
-  setTerminalOpen: (terminalOpen) => set({ terminalOpen }),
-  setHelpOpen: (helpOpen) => set({ helpOpen }),
+  setSettingsOpen: (settingsOpen) =>
+    set({
+      settingsOpen,
+      ...(settingsOpen ? { helpOpen: false, terminalOpen: false } : {}),
+    }),
+  setTerminalOpen: (terminalOpen) =>
+    set({
+      terminalOpen,
+      ...(terminalOpen ? { settingsOpen: false, helpOpen: false, panelExpanded: false } : {}),
+    }),
+  setHelpOpen: (helpOpen) =>
+    set({
+      helpOpen,
+      ...(helpOpen ? { settingsOpen: false, terminalOpen: false } : {}),
+    }),
   setSecretOpen: (secretOpen) => set({ secretOpen }),
   setFallback2D: (fallback2D) => set({ fallback2D }),
   setKeyboardEnabled: (keyboardEnabled) => set({ keyboardEnabled }),
@@ -222,8 +245,10 @@ export const useWorldStore = create<WorldStore>((set, get) => ({
       recruiterMode: false,
       settingsOpen: false,
       terminalOpen: false,
+      helpOpen: false,
       activeLocation: first,
       selectedProjectId: null,
+      panelExpanded: false,
       cameraState: 'TRANSITIONING',
       visitedLocations: nextVisited,
     });
@@ -253,6 +278,7 @@ export const useWorldStore = create<WorldStore>((set, get) => ({
       tourStep: nextStep,
       activeLocation: id,
       selectedProjectId: null,
+      panelExpanded: false,
       cameraState: 'TRANSITIONING',
       visitedLocations: nextVisited,
     });
@@ -265,6 +291,7 @@ export const useWorldStore = create<WorldStore>((set, get) => ({
       tourStep: prevStep,
       activeLocation: id,
       selectedProjectId: null,
+      panelExpanded: false,
       cameraState: 'TRANSITIONING',
     });
   },

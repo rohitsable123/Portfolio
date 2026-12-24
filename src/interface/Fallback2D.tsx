@@ -36,8 +36,8 @@ export const Fallback2D: React.FC = () => {
     <div
       className="panel-scroll absolute inset-0 flex flex-col items-center bg-[var(--bg-canvas)] arch-grid px-3.5 sm:px-6 overflow-y-auto"
       style={{
-        paddingTop: 'max(5.5rem, calc(env(safe-area-inset-top) + 4.5rem))',
-        paddingBottom: 'max(7rem, calc(env(safe-area-inset-bottom) + 6rem))',
+        paddingTop: 'max(6rem, calc(env(safe-area-inset-top) + 5rem))',
+        paddingBottom: 'max(10rem, calc(env(safe-area-inset-bottom) + 9rem))',
       }}
     >
       <div className="w-full max-w-4xl my-auto">

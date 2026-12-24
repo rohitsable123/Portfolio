@@ -33,15 +33,21 @@ export const Settings: React.FC = () => {
   return (
     <AnimatePresence>
       {settingsOpen && (
-        <motion.div
-          initial={{ opacity: 0, y: -8, scale: 0.98 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          exit={{ opacity: 0, y: -8, scale: 0.98 }}
-          transition={{ duration: 0.18 }}
-          className="panel-scroll fixed top-[calc(4rem+env(safe-area-inset-top))] right-2.5 sm:right-4 z-40 w-[min(300px,calc(100vw-1.25rem))] max-h-[calc(100dvh-9rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] overflow-y-auto rounded-2xl glass-panel-strong p-4 text-[var(--text-primary)]"
-          role="dialog"
-          aria-label="Experience settings"
-        >
+        <>
+          <div
+            className="fixed inset-0 z-[35] bg-transparent"
+            onClick={() => setSettingsOpen(false)}
+            aria-hidden="true"
+          />
+          <motion.div
+            initial={{ opacity: 0, y: -8, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -8, scale: 0.98 }}
+            transition={{ duration: 0.18 }}
+            className="panel-scroll fixed top-[calc(5.5rem+env(safe-area-inset-top))] sm:top-[5.75rem] right-2.5 sm:right-4 z-40 w-[min(300px,calc(100vw-1.25rem))] max-h-[calc(100dvh-10.5rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] overflow-y-auto rounded-2xl glass-panel-strong p-4 text-[var(--text-primary)]"
+            role="dialog"
+            aria-label="Experience settings"
+          >
           <div className="flex items-center justify-between pb-3 border-b border-[var(--border-glass)]">
             <span className="font-display text-sm font-semibold tracking-wide">
               World Settings
@@ -175,7 +181,8 @@ export const Settings: React.FC = () => {
               Start Guided Tour
             </button>
           </div>
-        </motion.div>
+          </motion.div>
+        </>
       )}
     </AnimatePresence>
   );

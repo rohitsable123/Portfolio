@@ -86,7 +86,7 @@ export const HUD: React.FC = () => {
 
           {/* Subtle session exploration progress */}
           <div
-            className="flex items-center gap-1.5 sm:gap-2 rounded-full glass-pill px-2.5 sm:px-3 py-1 text-[9.5px] sm:text-[10px] font-mono-code text-[var(--text-muted)] self-start"
+            className="flex items-center gap-1.5 sm:gap-2 rounded-full glass-pill px-2.5 sm:px-3 py-1 text-[9.5px] sm:text-[10px] font-mono-code text-[var(--text-muted)] self-start [@media(max-height:460px)]:hidden"
             title="Locations visited this session"
           >
             <span className="hidden sm:inline">Explored</span>
@@ -186,9 +186,9 @@ export const HUD: React.FC = () => {
 
       {/* BOTTOM AREA */}
       <div className="flex flex-col gap-2 md:block">
-        {/* Mobile Guided Tour Card (visible on < md when tour is active) */}
+        {/* Mobile Guided Tour Card (only if activeLocation isn't mounted; otherwise integrated inside LocationPanel) */}
         <AnimatePresence>
-          {tourActive && (
+          {tourActive && !activeLocation && (
             <motion.div
               key={`mobile-tour-${tourStep}`}
               initial={{ opacity: 0, y: 10 }}
@@ -314,40 +314,47 @@ export const HUD: React.FC = () => {
 
               <AnimatePresence>
                 {helpOpen && (
-                  <motion.div
-                    initial={{ opacity: 0, y: 8, scale: 0.96 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: 8, scale: 0.96 }}
-                    className="absolute bottom-14 right-0 w-60 max-w-[calc(100vw-1.5rem)] rounded-2xl glass-panel-strong p-4 text-xs space-y-2 z-40"
-                  >
-                    <div className="flex items-center justify-between font-display font-semibold text-[var(--text-primary)] pb-1.5 border-b border-[var(--border-glass)]">
-                      <span>Touch Controls</span>
-                      <button
-                        type="button"
-                        onClick={() => setHelpOpen(false)}
-                        className="rounded p-0.5 text-[var(--text-muted)] hover:text-[var(--text-primary)]"
-                        aria-label="Close controls help"
-                      >
-                        <X className="h-3.5 w-3.5" />
-                      </button>
-                    </div>
-                    <div className="flex justify-between text-[var(--text-secondary)]">
-                      <span>Orbit view</span>
-                      <span className="font-mono-code text-[10px]">1-finger drag</span>
-                    </div>
-                    <div className="flex justify-between text-[var(--text-secondary)]">
-                      <span>Zoom in / out</span>
-                      <span className="font-mono-code text-[10px]">Pinch</span>
-                    </div>
-                    <div className="flex justify-between text-[var(--text-secondary)]">
-                      <span>Explore venue</span>
-                      <span className="font-mono-code text-[10px]">Tap monument</span>
-                    </div>
-                    <div className="flex justify-between text-[var(--text-secondary)]">
-                      <span>Quick jump</span>
-                      <span className="font-mono-code text-[10px]">Bottom icons</span>
-                    </div>
-                  </motion.div>
+                  <>
+                    <div
+                      className="fixed inset-0 z-30 bg-transparent"
+                      onClick={() => setHelpOpen(false)}
+                      aria-hidden="true"
+                    />
+                    <motion.div
+                      initial={{ opacity: 0, y: 8, scale: 0.96 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: 8, scale: 0.96 }}
+                      className="absolute bottom-14 right-0 w-60 max-w-[calc(100vw-1.5rem)] rounded-2xl glass-panel-strong p-4 text-xs space-y-2 z-40"
+                    >
+                      <div className="flex items-center justify-between font-display font-semibold text-[var(--text-primary)] pb-1.5 border-b border-[var(--border-glass)]">
+                        <span>Touch Controls</span>
+                        <button
+                          type="button"
+                          onClick={() => setHelpOpen(false)}
+                          className="rounded p-0.5 text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                          aria-label="Close controls help"
+                        >
+                          <X className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                      <div className="flex justify-between text-[var(--text-secondary)]">
+                        <span>Orbit view</span>
+                        <span className="font-mono-code text-[10px]">1-finger drag</span>
+                      </div>
+                      <div className="flex justify-between text-[var(--text-secondary)]">
+                        <span>Zoom in / out</span>
+                        <span className="font-mono-code text-[10px]">Pinch</span>
+                      </div>
+                      <div className="flex justify-between text-[var(--text-secondary)]">
+                        <span>Explore venue</span>
+                        <span className="font-mono-code text-[10px]">Tap monument</span>
+                      </div>
+                      <div className="flex justify-between text-[var(--text-secondary)]">
+                        <span>Quick jump</span>
+                        <span className="font-mono-code text-[10px]">Bottom icons</span>
+                      </div>
+                    </motion.div>
+                  </>
                 )}
               </AnimatePresence>
             </div>
@@ -505,36 +512,43 @@ export const HUD: React.FC = () => {
             {/* Compact controls popover */}
             <AnimatePresence>
               {helpOpen && (
-                <motion.div
-                  initial={{ opacity: 0, y: 8, scale: 0.96 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: 8, scale: 0.96 }}
-                  className="absolute bottom-14 right-0 w-60 rounded-2xl glass-panel-strong p-4 text-xs space-y-2"
-                >
-                  <div className="font-display font-semibold text-[var(--text-primary)] pb-1.5 border-b border-[var(--border-glass)]">
-                    Navigation Controls
-                  </div>
-                  <div className="flex justify-between text-[var(--text-secondary)]">
-                    <span>Orbit / Zoom</span>
-                    <span className="font-mono-code text-[10px]">Drag / Scroll</span>
-                  </div>
-                  <div className="flex justify-between text-[var(--text-secondary)]">
-                    <span>Move</span>
-                    <span className="font-mono-code text-[10px]">W A S D</span>
-                  </div>
-                  <div className="flex justify-between text-[var(--text-secondary)]">
-                    <span>Explore Selected</span>
-                    <span className="font-mono-code text-[10px]">E / Click</span>
-                  </div>
-                  <div className="flex justify-between text-[var(--text-secondary)]">
-                    <span>Return Overview</span>
-                    <span className="font-mono-code text-[10px]">ESC</span>
-                  </div>
-                  <div className="flex justify-between text-[var(--text-secondary)]">
-                    <span>Dev Terminal</span>
-                    <span className="font-mono-code text-[10px]">` (Backtick)</span>
-                  </div>
-                </motion.div>
+                <>
+                  <div
+                    className="fixed inset-0 z-30 bg-transparent"
+                    onClick={() => setHelpOpen(false)}
+                    aria-hidden="true"
+                  />
+                  <motion.div
+                    initial={{ opacity: 0, y: 8, scale: 0.96 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: 8, scale: 0.96 }}
+                    className="absolute bottom-14 right-0 w-60 rounded-2xl glass-panel-strong p-4 text-xs space-y-2 z-40"
+                  >
+                    <div className="font-display font-semibold text-[var(--text-primary)] pb-1.5 border-b border-[var(--border-glass)]">
+                      Navigation Controls
+                    </div>
+                    <div className="flex justify-between text-[var(--text-secondary)]">
+                      <span>Orbit / Zoom</span>
+                      <span className="font-mono-code text-[10px]">Drag / Scroll</span>
+                    </div>
+                    <div className="flex justify-between text-[var(--text-secondary)]">
+                      <span>Move</span>
+                      <span className="font-mono-code text-[10px]">W A S D</span>
+                    </div>
+                    <div className="flex justify-between text-[var(--text-secondary)]">
+                      <span>Explore Selected</span>
+                      <span className="font-mono-code text-[10px]">E / Click</span>
+                    </div>
+                    <div className="flex justify-between text-[var(--text-secondary)]">
+                      <span>Return Overview</span>
+                      <span className="font-mono-code text-[10px]">ESC</span>
+                    </div>
+                    <div className="flex justify-between text-[var(--text-secondary)]">
+                      <span>Dev Terminal</span>
+                      <span className="font-mono-code text-[10px]">` (Backtick)</span>
+                    </div>
+                  </motion.div>
+                </>
               )}
             </AnimatePresence>
           </div>

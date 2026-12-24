@@ -20,14 +20,16 @@ export const LocationMarker: React.FC<LocationMarkerProps> = ({ location }) => {
   const setHoveredLocation = useWorldStore((s) => s.setHoveredLocation);
   const recruiterMode = useWorldStore((s) => s.recruiterMode);
   const theme = useWorldStore((s) => s.theme);
-  const { isPortrait, isSmallScreen } = useViewport();
+  const panelExpanded = useWorldStore((s) => s.panelExpanded);
+  const { width, isPortrait, isSmallScreen } = useViewport();
 
   const isActive = activeLocation === location.id;
   const isHovered = hoveredLocation === location.id;
   const isVisited = visitedLocations.includes(location.id);
   const isDay = theme === 'day';
 
-  const showLabel = !recruiterMode && (!activeLocation || isActive);
+  const hideOnExpandedMobile = width < 768 && panelExpanded;
+  const showLabel = !recruiterMode && !hideOnExpandedMobile && (!activeLocation || isActive);
   if (!showLabel) return null;
 
   return (
@@ -38,7 +40,7 @@ export const LocationMarker: React.FC<LocationMarkerProps> = ({ location }) => {
         location.markerOffset.z,
       ]}
       center
-      distanceFactor={isPortrait ? 46 : isSmallScreen ? 38 : 34}
+      distanceFactor={isPortrait ? 48 : isSmallScreen ? 38 : 34}
       zIndexRange={[10, 0]}
     >
       <button
@@ -50,7 +52,7 @@ export const LocationMarker: React.FC<LocationMarkerProps> = ({ location }) => {
         onMouseEnter={() => setHoveredLocation(location.id)}
         onMouseLeave={() => setHoveredLocation(null)}
         aria-label={`Explore ${location.name}: ${location.subtitle}`}
-        className={`group flex items-center gap-1.5 sm:gap-2 whitespace-nowrap rounded-full border px-2.5 sm:px-3 py-1 text-[10px] sm:text-[11px] font-medium tracking-wide transition-all duration-200 cursor-pointer ${
+        className={`group flex items-center gap-1.5 sm:gap-2 whitespace-nowrap rounded-full border px-2 sm:px-3 py-0.5 sm:py-1 text-[9.5px] sm:text-[11px] font-medium tracking-wide transition-all duration-200 cursor-pointer ${
           isActive || isHovered
             ? isDay
               ? 'border-amber-700/70 bg-[#fbf5e9]/95 text-[#2c1e12] shadow-lg scale-105'

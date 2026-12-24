@@ -169,7 +169,7 @@ export const DeveloperTerminal: React.FC = () => {
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 18, scale: 0.98 }}
           transition={{ duration: 0.2 }}
-          className="fixed bottom-[calc(4.6rem+env(safe-area-inset-bottom))] sm:bottom-20 left-2.5 right-2.5 sm:right-auto sm:left-4 z-50 sm:w-[490px] max-h-[calc(100dvh-9.5rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] flex flex-col rounded-2xl border border-slate-700/80 bg-[#050a14]/95 text-slate-200 shadow-2xl backdrop-blur-xl overflow-hidden"
+          className="fixed bottom-[calc(4.5rem+env(safe-area-inset-bottom))] md:bottom-20 left-2.5 right-2.5 md:right-auto md:left-4 z-50 md:w-[490px] max-h-[calc(100dvh-10.5rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] flex flex-col rounded-2xl border border-slate-700/80 bg-[#050a14]/95 text-slate-200 shadow-2xl backdrop-blur-xl overflow-hidden"
           role="dialog"
           aria-label="Developer terminal"
         >

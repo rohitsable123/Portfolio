@@ -42,7 +42,8 @@ export const CameraRig: React.FC = () => {
   const setCameraState = useWorldStore((s) => s.setCameraState);
 
   const reducedMotion = useReducedMotion();
-  const { aspect, isPortrait, isSmallScreen } = useViewport();
+  const { width, aspect, isPortrait, isSmallScreen } = useViewport();
+  const isSheetMode = width < 768;
   const didInitRef = useRef(false);
 
   const overview = computeOverviewCamera(aspect);
@@ -77,12 +78,12 @@ export const CameraRig: React.FC = () => {
         loc.cameraPosition.z
       );
 
-      if (isSmallScreen) {
+      if (isSheetMode) {
         // Pull back along sightline & lower target Y slightly so the camera tilts down,
-        // placing the monument in the upper visible area above the mobile bottom sheet
-        const offset = pos.clone().sub(tgt).multiplyScalar(1.24);
+        // placing the monument cleanly in the open area above the mobile peek sheet
+        const offset = pos.clone().sub(tgt).multiplyScalar(isPortrait ? 1.24 : 1.12);
         pos.copy(tgt).add(offset);
-        tgt.y -= 1.5;
+        tgt.y -= isPortrait ? 1.2 : 0.7;
       }
 
       desiredPos.current.copy(pos);
@@ -102,7 +103,7 @@ export const CameraRig: React.FC = () => {
         }
       }
     }
-  }, [activeLocation, resetCounter, aspect, isSmallScreen, camera]);
+  }, [activeLocation, resetCounter, aspect, isSheetMode, isPortrait, camera]);
 
   // Keyboard listeners for W/A/S/D, E, ESC, and quick terminal toggle (`)
   useEffect(() => {

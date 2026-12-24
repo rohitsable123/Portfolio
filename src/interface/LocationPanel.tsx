@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   X,
@@ -15,8 +15,14 @@ import {
   Layers,
   User,
   ExternalLink,
+  ChevronUp,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  Pause,
+  Play,
 } from 'lucide-react';
-import { LOCATION_MAP } from '../data/locations';
+import { LOCATION_MAP, LOCATIONS } from '../data/locations';
 import { PROFILE, EDUCATION, CONTACT_LINKS } from '../data/profile';
 import { PROJECTS } from '../data/projects';
 import { SKILL_CATEGORIES, ALL_SKILLS } from '../data/skills';
@@ -724,66 +730,389 @@ const PortalContent: React.FC = () => {
   );
 };
 
+const MobilePeekContent: React.FC<{ locId: string; onExpand: () => void }> = ({
+  locId,
+  onExpand,
+}) => {
+  const setSelectedProjectId = useWorldStore((s) => s.setSelectedProjectId);
+
+  if (locId === 'hub') {
+    return (
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5 min-w-0">
+          {PROFILE.avatarImageUrl ? (
+            <img
+              src={PROFILE.avatarImageUrl}
+              alt={PROFILE.fullName}
+              className="h-10 w-10 rounded-xl object-cover border border-[var(--border-accent)] shrink-0"
+            />
+          ) : null}
+          <div className="min-w-0">
+            <p className="font-display text-xs font-semibold text-[var(--text-primary)] truncate">
+              {PROFILE.fullName}
+            </p>
+            <p className="text-[11px] text-[var(--text-muted)] truncate">
+              CGPA 9.06 · {PROJECTS.length} Builds · SIH ’25 Winner
+            </p>
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={onExpand}
+          className="shrink-0 inline-flex items-center gap-1 rounded-xl border border-[var(--border-accent)] bg-amber-600/15 px-3 py-1.5 text-[11px] font-semibold text-[var(--accent-cyan)] cursor-pointer"
+        >
+          About
+          <ChevronUp className="h-3.5 w-3.5" />
+        </button>
+      </div>
+    );
+  }
+
+  if (locId === 'lab') {
+    return (
+      <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+        {PROJECTS.map((proj) => (
+          <button
+            key={proj.id}
+            type="button"
+            onClick={() => setSelectedProjectId(proj.id)}
+            className="shrink-0 rounded-xl border border-[var(--border-glass)] bg-[var(--surface-glass-card)] px-2.5 py-1.5 text-[11px] font-medium text-[var(--text-primary)] hover:border-[var(--border-accent)] whitespace-nowrap cursor-pointer"
+          >
+            {proj.name}
+          </button>
+        ))}
+      </div>
+    );
+  }
+
+  if (locId === 'core') {
+    return (
+      <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar min-w-0">
+          {SKILL_CATEGORIES.map((cat) => (
+            <button
+              key={cat.id}
+              type="button"
+              onClick={onExpand}
+              className="shrink-0 inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-glass)] bg-[var(--surface-glass-card)] px-2.5 py-1 text-[10.5px] text-[var(--text-secondary)] whitespace-nowrap cursor-pointer"
+            >
+              <span
+                className="h-1.5 w-1.5 rounded-full shrink-0"
+                style={{ backgroundColor: cat.color }}
+              />
+              {cat.shortName}
+            </button>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  if (locId === 'archive') {
+    const primary = EDUCATION[0];
+    return (
+      <div className="flex items-center justify-between gap-3">
+        <div className="min-w-0">
+          <p className="font-display text-xs font-semibold text-[var(--text-primary)] truncate">
+            {primary.degree}
+          </p>
+          <p className="text-[11px] text-[var(--text-muted)] truncate">
+            {primary.period} · {primary.scoreLabel}
+          </p>
+        </div>
+        <span className="shrink-0 rounded-xl border border-[var(--border-accent)] bg-amber-600/12 px-2.5 py-1 font-display text-sm font-bold text-[var(--accent-cyan)]">
+          {primary.scoreValue}
+        </span>
+      </div>
+    );
+  }
+
+  if (locId === 'tower') {
+    return (
+      <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+        {ACHIEVEMENTS.map((ach, i) => (
+          <button
+            key={ach.id}
+            type="button"
+            onClick={onExpand}
+            className="shrink-0 inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-glass)] bg-[var(--surface-glass-card)] px-2.5 py-1.5 text-[11px] text-[var(--text-primary)] whitespace-nowrap cursor-pointer"
+          >
+            <Award
+              className={`h-3 w-3 shrink-0 ${
+                i === 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-[var(--accent-violet)]'
+              }`}
+            />
+            {ach.title}
+          </button>
+        ))}
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
+      {CONTACT_LINKS.map((item) =>
+        item.href ? (
+          <a
+            key={item.id}
+            href={item.href}
+            target={item.id === 'email' ? undefined : '_blank'}
+            rel="noreferrer"
+            className="shrink-0 inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-glass)] bg-[var(--surface-glass-card)] px-3 py-1.5 text-[11px] font-medium text-[var(--text-primary)] hover:border-[var(--border-accent)]"
+          >
+            {item.id === 'email' ? (
+              <Mail className="h-3.5 w-3.5 text-[var(--accent-cyan)]" />
+            ) : item.id === 'linkedin' ? (
+              <Linkedin className="h-3.5 w-3.5 text-[var(--accent-cyan)]" />
+            ) : item.id === 'github' ? (
+              <Github className="h-3.5 w-3.5 text-[var(--accent-cyan)]" />
+            ) : (
+              <FileText className="h-3.5 w-3.5 text-[var(--accent-violet)]" />
+            )}
+            {item.label}
+          </a>
+        ) : null
+      )}
+    </div>
+  );
+};
+
 export const LocationPanel: React.FC = () => {
   const activeLocation = useWorldStore((s) => s.activeLocation);
   const recruiterMode = useWorldStore((s) => s.recruiterMode);
   const returnToOverview = useWorldStore((s) => s.returnToOverview);
-  const { isSmallScreen } = useViewport();
+  const panelExpanded = useWorldStore((s) => s.panelExpanded);
+  const setPanelExpanded = useWorldStore((s) => s.setPanelExpanded);
+
+  const tourActive = useWorldStore((s) => s.tourActive);
+  const tourPaused = useWorldStore((s) => s.tourPaused);
+  const tourStep = useWorldStore((s) => s.tourStep);
+  const toggleTourPause = useWorldStore((s) => s.toggleTourPause);
+  const nextTourStep = useWorldStore((s) => s.nextTourStep);
+  const prevTourStep = useWorldStore((s) => s.prevTourStep);
+  const stopTour = useWorldStore((s) => s.stopTour);
+
+  const { width, height } = useViewport();
+  const isSheetMode = width < 768;
+  const isShortLandscape = isSheetMode && height < 500;
+  const dragStartY = useRef<number | null>(null);
+
   const loc = activeLocation ? LOCATION_MAP[activeLocation] : null;
+
+  const handleTouchStart = (e: React.TouchEvent) => {
+    dragStartY.current = e.touches[0]?.clientY ?? null;
+  };
+
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    if (dragStartY.current === null) return;
+    const endY = e.changedTouches[0]?.clientY ?? dragStartY.current;
+    const deltaY = endY - dragStartY.current;
+    dragStartY.current = null;
+
+    if (deltaY < -36 && !panelExpanded) {
+      setPanelExpanded(true);
+    } else if (deltaY > 85 && !panelExpanded) {
+      returnToOverview();
+    } else if (deltaY > 36 && panelExpanded) {
+      setPanelExpanded(false);
+    }
+  };
 
   return (
     <AnimatePresence>
       {loc && !recruiterMode && (
         <motion.aside
           key={loc.id}
-          initial={isSmallScreen ? { opacity: 0, y: 36 } : { opacity: 0, x: 32 }}
+          initial={isSheetMode ? { opacity: 0, y: 40 } : { opacity: 0, x: 32 }}
           animate={{ opacity: 1, x: 0, y: 0 }}
-          exit={isSmallScreen ? { opacity: 0, y: 36 } : { opacity: 0, x: 32 }}
+          exit={isSheetMode ? { opacity: 0, y: 40 } : { opacity: 0, x: 32 }}
           transition={{ duration: 0.28, ease: 'easeOut' }}
-          className="fixed z-30 left-2.5 right-2.5 sm:left-auto sm:right-5 bottom-[calc(4.6rem+env(safe-area-inset-bottom))] sm:bottom-auto sm:top-20 sm:w-[490px] lg:w-[590px] xl:w-[660px] max-h-[calc(100dvh-10rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] sm:max-h-[calc(100dvh-9.5rem)] flex flex-col rounded-t-3xl rounded-b-2xl sm:rounded-2xl glass-side-panel overflow-hidden"
+          className={
+            isSheetMode
+              ? 'fixed z-30 left-2.5 right-2.5 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] flex flex-col rounded-t-3xl rounded-b-2xl glass-panel-strong overflow-hidden transition-[max-height] duration-300 ease-out'
+              : 'fixed z-30 right-4 lg:right-5 top-[6.25rem] w-[400px] lg:w-[540px] xl:w-[620px] max-h-[calc(100dvh-11.25rem)] flex flex-col rounded-2xl glass-side-panel overflow-hidden'
+          }
+          style={
+            isSheetMode
+              ? {
+                  maxHeight: panelExpanded
+                    ? 'calc(100dvh - 10.6rem - env(safe-area-inset-top) - env(safe-area-inset-bottom))'
+                    : isShortLandscape
+                    ? '108px'
+                    : '215px',
+                }
+              : undefined
+          }
           aria-label={`${loc.name} details panel`}
         >
-          {/* Mobile sheet visual handle */}
-          <div className="flex sm:hidden justify-center pt-2 pb-0.5 shrink-0">
-            <span className="h-1 w-10 rounded-full bg-[var(--text-muted)]/35" />
-          </div>
-
-          {/* Generous Editorial Header */}
-          <div className="flex items-start justify-between gap-3 sm:gap-4 px-4 sm:px-7 py-3.5 sm:py-5 border-b border-[var(--border-glass)] shrink-0">
-            <div className="min-w-0">
-              <div className="flex items-center gap-2">
-                <span
-                  className="h-2 w-2 sm:h-2.5 sm:w-2.5 rounded-full shrink-0"
-                  style={{ backgroundColor: loc.accentHex }}
-                />
-                <span className="font-mono-code text-[10px] sm:text-[11px] uppercase tracking-[0.14em] sm:tracking-[0.16em] text-[var(--text-muted)] truncate">
-                  0{loc.order} / 06 · {loc.subtitle}
-                </span>
-              </div>
-              <h2 className="font-display mt-1 sm:mt-1.5 text-lg sm:text-2xl font-semibold text-[var(--text-primary)] truncate">
-                {loc.name}
-              </h2>
-            </div>
-            <button
-              type="button"
-              onClick={returnToOverview}
-              className="rounded-xl p-2 text-[var(--text-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)] cursor-pointer shrink-0"
-              aria-label="Return to world overview"
-              title="Close & return to overview (ESC)"
+          {/* Mobile Swipeable Handle + Header */}
+          {isSheetMode ? (
+            <div
+              onTouchStart={handleTouchStart}
+              onTouchEnd={handleTouchEnd}
+              className="shrink-0 select-none touch-pan-y"
             >
-              <X className="h-5 w-5" />
-            </button>
-          </div>
+              <button
+                type="button"
+                onClick={() => setPanelExpanded(!panelExpanded)}
+                aria-expanded={panelExpanded}
+                aria-label={panelExpanded ? 'Collapse details panel' : 'Expand details panel'}
+                className="flex w-full justify-center pt-2 pb-1 cursor-pointer"
+              >
+                <span className="h-1 w-11 rounded-full bg-[var(--text-muted)]/45" />
+              </button>
 
-          {/* Spacious Scrollable Content Body */}
-          <div className="panel-scroll overflow-y-auto px-4 sm:px-7 py-4 sm:py-6 flex-1 min-h-0">
-            {loc.id === 'hub' && <HubContent />}
-            {loc.id === 'lab' && <LabContent />}
-            {loc.id === 'core' && <CoreContent />}
-            {loc.id === 'archive' && <ArchiveContent />}
-            {loc.id === 'tower' && <TowerContent />}
-            {loc.id === 'portal' && <PortalContent />}
-          </div>
+              <div className="flex items-center justify-between gap-2 px-4 pb-2.5 pt-0.5 border-b border-[var(--border-glass)]">
+                <div
+                  className="min-w-0 flex-1 cursor-pointer"
+                  onClick={() => setPanelExpanded(!panelExpanded)}
+                >
+                  <div className="flex items-center gap-1.5">
+                    <span
+                      className="h-2 w-2 rounded-full shrink-0"
+                      style={{ backgroundColor: loc.accentHex }}
+                    />
+                    <span className="font-mono-code text-[9.5px] uppercase tracking-[0.12em] text-[var(--text-muted)] truncate">
+                      0{loc.order}/06 · {loc.subtitle}
+                    </span>
+                  </div>
+                  <h2 className="font-display mt-0.5 text-base font-semibold text-[var(--text-primary)] truncate">
+                    {loc.name}
+                  </h2>
+                </div>
+
+                <div className="flex items-center gap-1 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => setPanelExpanded(!panelExpanded)}
+                    aria-expanded={panelExpanded}
+                    aria-label={panelExpanded ? 'Collapse to show 3D view' : 'Expand full details'}
+                    className="inline-flex items-center gap-1 rounded-xl border border-[var(--border-accent)] bg-amber-600/12 px-2.5 py-1.5 text-[11px] font-semibold text-[var(--accent-cyan)] hover:bg-amber-600/20 cursor-pointer"
+                  >
+                    {panelExpanded ? (
+                      <>
+                        <ChevronDown className="h-3.5 w-3.5" />
+                        <span>3D</span>
+                      </>
+                    ) : (
+                      <>
+                        <ChevronUp className="h-3.5 w-3.5" />
+                        <span>Expand</span>
+                      </>
+                    )}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={returnToOverview}
+                    className="rounded-xl p-1.5 text-[var(--text-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)] cursor-pointer"
+                    aria-label="Return to world overview"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
+              </div>
+            </div>
+          ) : (
+            /* Desktop Editorial Header */
+            <div className="flex items-start justify-between gap-4 px-6 lg:px-7 py-5 border-b border-[var(--border-glass)] shrink-0">
+              <div className="min-w-0">
+                <div className="flex items-center gap-2">
+                  <span
+                    className="h-2.5 w-2.5 rounded-full shrink-0"
+                    style={{ backgroundColor: loc.accentHex }}
+                  />
+                  <span className="font-mono-code text-[11px] uppercase tracking-[0.16em] text-[var(--text-muted)] truncate">
+                    0{loc.order} / 06 · {loc.subtitle}
+                  </span>
+                </div>
+                <h2 className="font-display mt-1.5 text-xl lg:text-2xl font-semibold text-[var(--text-primary)] truncate">
+                  {loc.name}
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={returnToOverview}
+                className="rounded-xl p-2 text-[var(--text-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)] cursor-pointer shrink-0"
+                aria-label="Return to world overview"
+                title="Close & return to overview (ESC)"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+          )}
+
+          {/* Body: Compact Peek on Mobile vs Full Scrollable Details */}
+          {isSheetMode && !panelExpanded ? (
+            !isShortLandscape && (
+              <div className="px-4 py-3 shrink-0">
+                <MobilePeekContent
+                  locId={loc.id}
+                  onExpand={() => setPanelExpanded(true)}
+                />
+              </div>
+            )
+          ) : (
+            <div className="panel-scroll overflow-y-auto px-4 md:px-6 lg:px-7 py-4 md:py-6 flex-1 min-h-0">
+              {loc.id === 'hub' && <HubContent />}
+              {loc.id === 'lab' && <LabContent />}
+              {loc.id === 'core' && <CoreContent />}
+              {loc.id === 'archive' && <ArchiveContent />}
+              {loc.id === 'tower' && <TowerContent />}
+              {loc.id === 'portal' && <PortalContent />}
+            </div>
+          )}
+
+          {/* Integrated Mobile Guided Tour Control Strip (zero overlap!) */}
+          {isSheetMode && tourActive && (
+            <div className="flex items-center justify-between gap-2 px-3.5 py-2 border-t border-[var(--border-glass)] bg-[var(--surface-subtle)] shrink-0">
+              <span className="font-mono-code text-[10px] uppercase tracking-[0.12em] text-[var(--accent-cyan)] whitespace-nowrap">
+                Tour {tourStep + 1}/{LOCATIONS.length}
+              </span>
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={prevTourStep}
+                  disabled={tourStep === 0}
+                  className="rounded-lg border border-[var(--border-glass)] p-1.5 text-[var(--text-secondary)] disabled:opacity-35 cursor-pointer"
+                  aria-label="Previous tour stop"
+                >
+                  <ChevronLeft className="h-3.5 w-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={toggleTourPause}
+                  className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-glass)] px-2 py-1 text-[10.5px] text-[var(--text-primary)] cursor-pointer"
+                  aria-label={tourPaused ? 'Resume tour' : 'Pause tour'}
+                >
+                  {tourPaused ? (
+                    <>
+                      <Play className="h-3 w-3" /> Play
+                    </>
+                  ) : (
+                    <>
+                      <Pause className="h-3 w-3" /> Pause
+                    </>
+                  )}
+                </button>
+                <button
+                  type="button"
+                  onClick={nextTourStep}
+                  className="rounded-lg border border-[var(--border-glass)] p-1.5 text-[var(--text-secondary)] cursor-pointer"
+                  aria-label="Next tour stop"
+                >
+                  <ChevronRight className="h-3.5 w-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={stopTour}
+                  className="ml-1 rounded-lg px-2 py-1 text-[10.5px] text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
+                >
+                  Exit
+                </button>
+              </div>
+            </div>
+          )}
         </motion.aside>
       )}
     </AnimatePresence>

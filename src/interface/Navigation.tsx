@@ -52,8 +52,8 @@ export const Navigation: React.FC = () => {
                 : 'border border-transparent text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)]'
             }`}
           >
-            <Icon className="h-4 w-4 sm:h-3.5 sm:w-3.5 shrink-0" />
-            <span className="hidden md:inline">{loc.shortName}</span>
+            <Icon className="h-4 w-4 lg:h-3.5 lg:w-3.5 shrink-0" />
+            <span className="hidden lg:inline">{loc.shortName}</span>
             {isVisited && !isActive && (
               <span
                 className="absolute top-1.5 right-1.5 h-1.5 w-1.5 rounded-full bg-emerald-400"
