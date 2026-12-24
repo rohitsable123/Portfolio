@@ -929,7 +929,7 @@ export const LocationPanel: React.FC = () => {
           transition={{ duration: 0.28, ease: 'easeOut' }}
           className={
             isSheetMode
-              ? 'fixed z-30 left-2.5 right-2.5 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] flex flex-col rounded-t-3xl rounded-b-2xl glass-panel-strong overflow-hidden transition-[max-height] duration-300 ease-out'
+              ? 'fixed z-30 left-2.5 right-2.5 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] flex flex-col rounded-t-3xl rounded-b-2xl glass-side-panel overflow-hidden transition-[max-height] duration-300 ease-out'
               : 'fixed z-30 right-4 lg:right-5 top-[6.25rem] w-[400px] lg:w-[540px] xl:w-[620px] max-h-[calc(100dvh-11.25rem)] flex flex-col rounded-2xl glass-side-panel overflow-hidden'
           }
           style={
