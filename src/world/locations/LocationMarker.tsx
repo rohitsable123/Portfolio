@@ -2,6 +2,7 @@ import React from 'react';
 import { Html } from '@react-three/drei';
 import type { LocationDef } from '../../data/types';
 import { useWorldStore } from '../../store/worldStore';
+import { useViewport } from '../../hooks/useMediaHooks';
 
 interface LocationMarkerProps {
   location: LocationDef;
@@ -19,6 +20,7 @@ export const LocationMarker: React.FC<LocationMarkerProps> = ({ location }) => {
   const setHoveredLocation = useWorldStore((s) => s.setHoveredLocation);
   const recruiterMode = useWorldStore((s) => s.recruiterMode);
   const theme = useWorldStore((s) => s.theme);
+  const { isPortrait, isSmallScreen } = useViewport();
 
   const isActive = activeLocation === location.id;
   const isHovered = hoveredLocation === location.id;
@@ -36,7 +38,7 @@ export const LocationMarker: React.FC<LocationMarkerProps> = ({ location }) => {
         location.markerOffset.z,
       ]}
       center
-      distanceFactor={34}
+      distanceFactor={isPortrait ? 46 : isSmallScreen ? 38 : 34}
       zIndexRange={[10, 0]}
     >
       <button
@@ -48,7 +50,7 @@ export const LocationMarker: React.FC<LocationMarkerProps> = ({ location }) => {
         onMouseEnter={() => setHoveredLocation(location.id)}
         onMouseLeave={() => setHoveredLocation(null)}
         aria-label={`Explore ${location.name}: ${location.subtitle}`}
-        className={`group flex items-center gap-2 whitespace-nowrap rounded-full border px-3 py-1 text-[11px] font-medium tracking-wide transition-all duration-200 cursor-pointer ${
+        className={`group flex items-center gap-1.5 sm:gap-2 whitespace-nowrap rounded-full border px-2.5 sm:px-3 py-1 text-[10px] sm:text-[11px] font-medium tracking-wide transition-all duration-200 cursor-pointer ${
           isActive || isHovered
             ? isDay
               ? 'border-amber-700/70 bg-[#fbf5e9]/95 text-[#2c1e12] shadow-lg scale-105'

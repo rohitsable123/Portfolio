@@ -64,10 +64,13 @@ export const RecruiterMode: React.FC = () => {
           <ParticleBackground />
 
           {/* Sticky Top Bar (solid translucent surface avoids costly re-blur over live canvas) */}
-          <header className="relative z-10 flex items-center justify-between gap-4 border-b border-[var(--border-glass)] bg-[var(--surface-glass-strong)] px-4 sm:px-8 py-3.5 shrink-0">
-            <div className="flex items-center gap-4">
-              <BrandLogo size={28} />
-              <span className="hidden md:inline-flex items-center rounded-full border border-[var(--border-accent)] bg-amber-600/12 px-2.5 py-0.5 font-mono-code text-[10px] uppercase tracking-[0.14em] text-[var(--accent-cyan)]">
+          <header
+            className="relative z-10 flex items-center justify-between gap-2 sm:gap-4 border-b border-[var(--border-glass)] bg-[var(--surface-glass-strong)] px-3.5 sm:px-8 py-3 sm:py-3.5 shrink-0"
+            style={{ paddingTop: 'max(0.75rem, env(safe-area-inset-top))' }}
+          >
+            <div className="flex items-center gap-3 sm:gap-4 min-w-0">
+              <BrandLogo size={26} />
+              <span className="hidden md:inline-flex items-center rounded-full border border-[var(--border-accent)] bg-amber-600/12 px-2.5 py-0.5 font-mono-code text-[10px] uppercase tracking-[0.14em] text-[var(--accent-cyan)] whitespace-nowrap">
                 Recruiter Mode · ~2 min overview
               </span>
             </div>
@@ -88,22 +91,44 @@ export const RecruiterMode: React.FC = () => {
             <button
               type="button"
               onClick={() => setRecruiterMode(false)}
-              className="inline-flex items-center gap-2 rounded-xl border border-[var(--border-glass)] bg-[var(--surface-subtle)] px-3.5 py-2 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--border-accent)] cursor-pointer"
+              className="inline-flex items-center gap-1.5 sm:gap-2 rounded-xl border border-[var(--border-glass)] bg-[var(--surface-subtle)] px-2.5 sm:px-3.5 py-2 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--border-accent)] cursor-pointer shrink-0"
+              aria-label="Return to 3D World"
             >
               <Globe className="h-3.5 w-3.5 text-[var(--accent-cyan)]" />
               <span className="hidden sm:inline">Return to 3D World</span>
-              <X className="h-3.5 w-3.5 sm:hidden" />
+              <span className="sm:hidden text-[11px]">3D</span>
+              <X className="h-3.5 w-3.5 sm:hidden opacity-70" />
             </button>
           </header>
+
+          {/* Mobile & Tablet Horizontal Section Jump Bar */}
+          <nav
+            aria-label="Jump to section"
+            className="relative z-10 flex lg:hidden items-center gap-1.5 overflow-x-auto no-scrollbar border-b border-[var(--border-glass)] bg-[var(--surface-glass-strong)]/90 px-3 sm:px-8 py-2 shrink-0"
+          >
+            {sections.map((sec) => (
+              <button
+                key={sec.id}
+                type="button"
+                onClick={() => scrollTo(sec.id)}
+                className="rounded-full border border-[var(--border-glass)] bg-[var(--surface-subtle)] px-3 py-1.5 text-[11px] font-medium whitespace-nowrap text-[var(--text-secondary)] hover:border-[var(--border-accent)] hover:text-[var(--text-primary)] cursor-pointer shrink-0"
+              >
+                {sec.label}
+              </button>
+            ))}
+          </nav>
 
           {/* Scrollable Body */}
           <div
             className="relative z-10 panel-scroll flex-1 overflow-y-auto overscroll-contain"
             style={{ WebkitOverflowScrolling: 'touch' }}
           >
-            <div className="mx-auto max-w-5xl px-4 sm:px-8 py-8 sm:py-12 space-y-12">
+            <div
+              className="mx-auto max-w-5xl px-3.5 sm:px-8 py-6 sm:py-12 space-y-8 sm:space-y-12"
+              style={{ paddingBottom: 'max(2rem, env(safe-area-inset-bottom))' }}
+            >
               {/* 1. Introduction */}
-              <section id="rec-intro" className="rounded-2xl recruiter-card p-6 sm:p-8">
+              <section id="rec-intro" className="scroll-mt-4 rounded-2xl recruiter-card p-5 sm:p-8">
                 <div className="flex flex-col sm:flex-row sm:items-center gap-6">
                   {PROFILE.avatarImageUrl ? (
                     <img
@@ -201,7 +226,7 @@ export const RecruiterMode: React.FC = () => {
               </section>
 
               {/* 2. Education */}
-              <section id="rec-edu" className="space-y-4">
+              <section id="rec-edu" className="scroll-mt-4 space-y-4">
                 <h2 className="font-display text-lg font-semibold flex items-center gap-2">
                   <GraduationCap className="h-5 w-5 text-[var(--accent-cyan)]" />
                   Education
@@ -233,7 +258,7 @@ export const RecruiterMode: React.FC = () => {
               </section>
 
               {/* 3. Skills (click any skill to filter projects) */}
-              <section id="rec-skills" className="space-y-4">
+              <section id="rec-skills" className="scroll-mt-4 space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h2 className="font-display text-lg font-semibold">Technical Skills</h2>
                   <span className="text-xs text-[var(--text-muted)]">
@@ -279,7 +304,7 @@ export const RecruiterMode: React.FC = () => {
               </section>
 
               {/* 4. Projects */}
-              <section id="rec-projects" className="space-y-4">
+              <section id="rec-projects" className="scroll-mt-4 space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h2 className="font-display text-lg font-semibold">
                     Projects ({visibleProjects.length} of {PROJECTS.length})
@@ -354,7 +379,7 @@ export const RecruiterMode: React.FC = () => {
               </section>
 
               {/* 5. Achievements */}
-              <section id="rec-awards" className="space-y-4">
+              <section id="rec-awards" className="scroll-mt-4 space-y-4">
                 <h2 className="font-display text-lg font-semibold flex items-center gap-2">
                   <Award className="h-5 w-5 text-[var(--accent-violet)]" />
                   Achievements
@@ -401,7 +426,7 @@ export const RecruiterMode: React.FC = () => {
               </section>
 
               {/* 6. Contact */}
-              <section id="rec-contact" className="rounded-2xl recruiter-card p-6 sm:p-8 space-y-4">
+              <section id="rec-contact" className="scroll-mt-4 rounded-2xl recruiter-card p-5 sm:p-8 space-y-4">
                 <h2 className="font-display text-lg font-semibold">Contact</h2>
                 <p className="text-sm text-[var(--text-secondary)]">
                   {PROFILE.contactMessage}

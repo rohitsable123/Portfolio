@@ -22,6 +22,7 @@ import { PROJECTS } from '../data/projects';
 import { SKILL_CATEGORIES, ALL_SKILLS } from '../data/skills';
 import { ACHIEVEMENTS } from '../data/achievements';
 import { useWorldStore } from '../store/worldStore';
+import { useViewport } from '../hooks/useMediaHooks';
 
 const HubContent: React.FC = () => {
   const focusLocation = useWorldStore((s) => s.focusLocation);
@@ -73,27 +74,27 @@ const HubContent: React.FC = () => {
       </div>
 
       {/* Quick Key Highlights Strip */}
-      <div className="grid grid-cols-3 gap-3 rounded-2xl border border-[var(--border-glass)] bg-[var(--surface-glass-card)] p-4">
+      <div className="grid grid-cols-3 gap-2 sm:gap-3 rounded-2xl border border-[var(--border-glass)] bg-[var(--surface-glass-card)] p-3 sm:p-4">
         <div>
-          <div className="text-[11px] uppercase tracking-wider text-[var(--text-muted)]">CGPA</div>
-          <div className="font-display mt-0.5 text-xl font-semibold text-[var(--accent-cyan)]">
+          <div className="text-[10px] sm:text-[11px] uppercase tracking-wider text-[var(--text-muted)]">CGPA</div>
+          <div className="font-display mt-0.5 text-lg sm:text-xl font-semibold text-[var(--accent-cyan)]">
             9.06
           </div>
-          <div className="text-[11px] text-[var(--text-muted)]">6 semesters</div>
+          <div className="text-[10px] sm:text-[11px] text-[var(--text-muted)]">6 semesters</div>
         </div>
         <div>
-          <div className="text-[11px] uppercase tracking-wider text-[var(--text-muted)]">Builds</div>
-          <div className="font-display mt-0.5 text-xl font-semibold text-[var(--text-primary)]">
+          <div className="text-[10px] sm:text-[11px] uppercase tracking-wider text-[var(--text-muted)]">Builds</div>
+          <div className="font-display mt-0.5 text-lg sm:text-xl font-semibold text-[var(--text-primary)]">
             {PROJECTS.length}
           </div>
-          <div className="text-[11px] text-[var(--text-muted)]">Featured apps</div>
+          <div className="text-[10px] sm:text-[11px] text-[var(--text-muted)]">Featured apps</div>
         </div>
         <div>
-          <div className="text-[11px] uppercase tracking-wider text-[var(--text-muted)]">Award</div>
-          <div className="font-display mt-0.5 text-xl font-semibold text-emerald-700 dark:text-emerald-400">
+          <div className="text-[10px] sm:text-[11px] uppercase tracking-wider text-[var(--text-muted)]">Award</div>
+          <div className="font-display mt-0.5 text-lg sm:text-xl font-semibold text-emerald-700 dark:text-emerald-400 whitespace-nowrap">
             SIH ’25
           </div>
-          <div className="text-[11px] text-[var(--text-muted)]">Winner</div>
+          <div className="text-[10px] sm:text-[11px] text-[var(--text-muted)]">Winner</div>
         </div>
       </div>
 
@@ -670,14 +671,14 @@ const PortalContent: React.FC = () => {
             placeholder="Your name"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="w-full rounded-xl border border-[var(--border-glass)] bg-[var(--surface-glass-card)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
+            className="w-full rounded-xl border border-[var(--border-glass)] bg-[var(--surface-glass-card)] px-3.5 py-2.5 text-base sm:text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
           />
           <input
             type="email"
             placeholder="Your email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="w-full rounded-xl border border-[var(--border-glass)] bg-[var(--surface-glass-card)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
+            className="w-full rounded-xl border border-[var(--border-glass)] bg-[var(--surface-glass-card)] px-3.5 py-2.5 text-base sm:text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
           />
         </div>
         <input
@@ -685,14 +686,14 @@ const PortalContent: React.FC = () => {
           placeholder="Subject"
           value={subject}
           onChange={(e) => setSubject(e.target.value)}
-          className="w-full rounded-xl border border-[var(--border-glass)] bg-[var(--surface-subtle)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
+          className="w-full rounded-xl border border-[var(--border-glass)] bg-[var(--surface-subtle)] px-3.5 py-2.5 text-base sm:text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
         />
         <textarea
           rows={4}
           placeholder="Write your message..."
           value={message}
           onChange={(e) => setMessage(e.target.value)}
-          className="w-full resize-none rounded-xl border border-[var(--border-glass)] bg-[var(--surface-glass-card)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
+          className="w-full resize-none rounded-xl border border-[var(--border-glass)] bg-[var(--surface-glass-card)] px-3.5 py-2.5 text-base sm:text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
         />
 
         <button
@@ -727,6 +728,7 @@ export const LocationPanel: React.FC = () => {
   const activeLocation = useWorldStore((s) => s.activeLocation);
   const recruiterMode = useWorldStore((s) => s.recruiterMode);
   const returnToOverview = useWorldStore((s) => s.returnToOverview);
+  const { isSmallScreen } = useViewport();
   const loc = activeLocation ? LOCATION_MAP[activeLocation] : null;
 
   return (
@@ -734,33 +736,38 @@ export const LocationPanel: React.FC = () => {
       {loc && !recruiterMode && (
         <motion.aside
           key={loc.id}
-          initial={{ opacity: 0, x: 32 }}
-          animate={{ opacity: 1, x: 0 }}
-          exit={{ opacity: 0, x: 32 }}
+          initial={isSmallScreen ? { opacity: 0, y: 36 } : { opacity: 0, x: 32 }}
+          animate={{ opacity: 1, x: 0, y: 0 }}
+          exit={isSmallScreen ? { opacity: 0, y: 36 } : { opacity: 0, x: 32 }}
           transition={{ duration: 0.28, ease: 'easeOut' }}
-          className="fixed z-30 right-3 sm:right-5 bottom-20 sm:bottom-auto sm:top-20 w-[calc(100vw-1.5rem)] sm:w-[490px] lg:w-[590px] xl:w-[660px] max-h-[72vh] sm:max-h-[calc(100vh-9.5rem)] flex flex-col rounded-2xl glass-side-panel overflow-hidden"
+          className="fixed z-30 left-2.5 right-2.5 sm:left-auto sm:right-5 bottom-[calc(4.6rem+env(safe-area-inset-bottom))] sm:bottom-auto sm:top-20 sm:w-[490px] lg:w-[590px] xl:w-[660px] max-h-[calc(100dvh-10rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] sm:max-h-[calc(100dvh-9.5rem)] flex flex-col rounded-t-3xl rounded-b-2xl sm:rounded-2xl glass-side-panel overflow-hidden"
           aria-label={`${loc.name} details panel`}
         >
+          {/* Mobile sheet visual handle */}
+          <div className="flex sm:hidden justify-center pt-2 pb-0.5 shrink-0">
+            <span className="h-1 w-10 rounded-full bg-[var(--text-muted)]/35" />
+          </div>
+
           {/* Generous Editorial Header */}
-          <div className="flex items-start justify-between gap-4 px-6 sm:px-7 py-5 border-b border-[var(--border-glass)]">
-            <div>
+          <div className="flex items-start justify-between gap-3 sm:gap-4 px-4 sm:px-7 py-3.5 sm:py-5 border-b border-[var(--border-glass)] shrink-0">
+            <div className="min-w-0">
               <div className="flex items-center gap-2">
                 <span
-                  className="h-2.5 w-2.5 rounded-full"
+                  className="h-2 w-2 sm:h-2.5 sm:w-2.5 rounded-full shrink-0"
                   style={{ backgroundColor: loc.accentHex }}
                 />
-                <span className="font-mono-code text-[11px] uppercase tracking-[0.16em] text-[var(--text-muted)]">
+                <span className="font-mono-code text-[10px] sm:text-[11px] uppercase tracking-[0.14em] sm:tracking-[0.16em] text-[var(--text-muted)] truncate">
                   0{loc.order} / 06 · {loc.subtitle}
                 </span>
               </div>
-              <h2 className="font-display mt-1.5 text-xl sm:text-2xl font-semibold text-[var(--text-primary)]">
+              <h2 className="font-display mt-1 sm:mt-1.5 text-lg sm:text-2xl font-semibold text-[var(--text-primary)] truncate">
                 {loc.name}
               </h2>
             </div>
             <button
               type="button"
               onClick={returnToOverview}
-              className="rounded-xl p-2 text-[var(--text-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)] cursor-pointer"
+              className="rounded-xl p-2 text-[var(--text-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)] cursor-pointer shrink-0"
               aria-label="Return to world overview"
               title="Close & return to overview (ESC)"
             >
@@ -769,7 +776,7 @@ export const LocationPanel: React.FC = () => {
           </div>
 
           {/* Spacious Scrollable Content Body */}
-          <div className="panel-scroll overflow-y-auto px-6 sm:px-7 py-6">
+          <div className="panel-scroll overflow-y-auto px-4 sm:px-7 py-4 sm:py-6 flex-1 min-h-0">
             {loc.id === 'hub' && <HubContent />}
             {loc.id === 'lab' && <LabContent />}
             {loc.id === 'core' && <CoreContent />}

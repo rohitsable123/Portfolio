@@ -58,10 +58,10 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
 
       {!compact && (
         <span className="flex flex-col leading-none">
-          <span className="font-display text-[15px] font-semibold tracking-[0.14em] text-[var(--text-primary)]">
+          <span className="font-display text-[13px] sm:text-[15px] font-semibold tracking-[0.12em] sm:tracking-[0.14em] text-[var(--text-primary)] whitespace-nowrap">
             ROHIT<span className="text-[var(--accent-cyan)]">.</span>WORLD
           </span>
-          <span className="font-mono-code mt-0.5 text-[9px] uppercase tracking-[0.2em] text-[var(--text-muted)]">
+          <span className="font-mono-code mt-0.5 text-[8.5px] sm:text-[9px] uppercase tracking-[0.18em] sm:tracking-[0.2em] text-[var(--text-muted)]">
             Portfolio
           </span>
         </span>

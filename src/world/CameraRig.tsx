@@ -5,7 +5,28 @@ import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib';
 import * as THREE from 'three';
 import { LOCATION_MAP, LOCATIONS, OVERVIEW_CAMERA } from '../data/locations';
 import { useWorldStore } from '../store/worldStore';
-import { useReducedMotion } from '../hooks/useMediaHooks';
+import { useReducedMotion, useViewport } from '../hooks/useMediaHooks';
+
+function computeOverviewCamera(aspect: number) {
+  // Pull back smoothly on narrow / portrait viewports so all 6 monuments stay in frame
+  const baseAspect = 1.25;
+  const scale =
+    aspect < baseAspect
+      ? THREE.MathUtils.clamp(baseAspect / Math.max(aspect, 0.45), 1, 1.72)
+      : 1;
+  const tx = OVERVIEW_CAMERA.target.x;
+  const ty = OVERVIEW_CAMERA.target.y;
+  const tz = OVERVIEW_CAMERA.target.z;
+  const dx = OVERVIEW_CAMERA.position.x - tx;
+  const dy = OVERVIEW_CAMERA.position.y - ty;
+  const dz = OVERVIEW_CAMERA.position.z - tz;
+
+  return {
+    pos: new THREE.Vector3(tx + dx * scale, ty + dy * scale, tz + dz * scale),
+    target: new THREE.Vector3(tx, ty, tz),
+    maxDistance: Math.max(72, Math.ceil(62 * scale)),
+  };
+}
 
 export const CameraRig: React.FC = () => {
   const { camera } = useThree();
@@ -21,49 +42,67 @@ export const CameraRig: React.FC = () => {
   const setCameraState = useWorldStore((s) => s.setCameraState);
 
   const reducedMotion = useReducedMotion();
+  const { aspect, isPortrait, isSmallScreen } = useViewport();
+  const didInitRef = useRef(false);
 
-  const desiredPos = useRef(
-    new THREE.Vector3(
-      OVERVIEW_CAMERA.position.x,
-      OVERVIEW_CAMERA.position.y,
-      OVERVIEW_CAMERA.position.z
-    )
-  );
-  const desiredTarget = useRef(
-    new THREE.Vector3(
-      OVERVIEW_CAMERA.target.x,
-      OVERVIEW_CAMERA.target.y,
-      OVERVIEW_CAMERA.target.z
-    )
-  );
+  const overview = computeOverviewCamera(aspect);
 
-  // Sync desired camera destination when active location or reset changes
+  const desiredPos = useRef(overview.pos.clone());
+  const desiredTarget = useRef(overview.target.clone());
+
+  // Keep camera FOV responsive when rotating mobile/tablet or resizing window
+  useEffect(() => {
+    if ((camera as THREE.PerspectiveCamera).isPerspectiveCamera) {
+      const pCam = camera as THREE.PerspectiveCamera;
+      const nextFov = isPortrait ? 56 : isSmallScreen ? 50 : 42;
+      if (Math.abs(pCam.fov - nextFov) > 0.1) {
+        pCam.fov = nextFov;
+        pCam.updateProjectionMatrix();
+      }
+    }
+  }, [camera, isPortrait, isSmallScreen]);
+
+  // Sync desired camera destination when active location, reset, or viewport changes
   useEffect(() => {
     if (activeLocation) {
       const loc = LOCATION_MAP[activeLocation];
-      desiredPos.current.set(
-        loc.cameraPosition.x,
-        loc.cameraPosition.y,
-        loc.cameraPosition.z
-      );
-      desiredTarget.current.set(
+      const tgt = new THREE.Vector3(
         loc.cameraTarget.x,
         loc.cameraTarget.y,
         loc.cameraTarget.z
       );
+      const pos = new THREE.Vector3(
+        loc.cameraPosition.x,
+        loc.cameraPosition.y,
+        loc.cameraPosition.z
+      );
+
+      if (isSmallScreen) {
+        // Pull back along sightline & lower target Y slightly so the camera tilts down,
+        // placing the monument in the upper visible area above the mobile bottom sheet
+        const offset = pos.clone().sub(tgt).multiplyScalar(1.24);
+        pos.copy(tgt).add(offset);
+        tgt.y -= 1.5;
+      }
+
+      desiredPos.current.copy(pos);
+      desiredTarget.current.copy(tgt);
     } else {
-      desiredPos.current.set(
-        OVERVIEW_CAMERA.position.x,
-        OVERVIEW_CAMERA.position.y,
-        OVERVIEW_CAMERA.position.z
-      );
-      desiredTarget.current.set(
-        OVERVIEW_CAMERA.target.x,
-        OVERVIEW_CAMERA.target.y,
-        OVERVIEW_CAMERA.target.z
-      );
+      const nextOverview = computeOverviewCamera(aspect);
+      desiredPos.current.copy(nextOverview.pos);
+      desiredTarget.current.copy(nextOverview.target);
+
+      // Snap immediately on first mount so portrait phones frame the whole valley immediately
+      if (!didInitRef.current) {
+        didInitRef.current = true;
+        camera.position.copy(nextOverview.pos);
+        if (controlsRef.current) {
+          controlsRef.current.target.copy(nextOverview.target);
+          controlsRef.current.update();
+        }
+      }
     }
-  }, [activeLocation, resetCounter]);
+  }, [activeLocation, resetCounter, aspect, isSmallScreen, camera]);
 
   // Keyboard listeners for W/A/S/D, E, ESC, and quick terminal toggle (`)
   useEffect(() => {
@@ -211,7 +250,7 @@ export const CameraRig: React.FC = () => {
       dampingFactor={0.06}
       enablePan={false}
       minDistance={7.5}
-      maxDistance={72}
+      maxDistance={overview.maxDistance}
       minPolarAngle={0.22}
       maxPolarAngle={Math.PI * 0.46}
       rotateSpeed={0.62}

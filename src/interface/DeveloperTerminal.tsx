@@ -35,7 +35,7 @@ export const DeveloperTerminal: React.FC = () => {
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    if (terminalOpen) {
+    if (terminalOpen && typeof window !== 'undefined' && window.innerWidth >= 768) {
       window.setTimeout(() => inputRef.current?.focus(), 60);
     }
   }, [terminalOpen]);
@@ -169,7 +169,7 @@ export const DeveloperTerminal: React.FC = () => {
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 18, scale: 0.98 }}
           transition={{ duration: 0.2 }}
-          className="fixed bottom-20 left-3 sm:left-4 z-50 w-[calc(100vw-1.5rem)] sm:w-[490px] rounded-2xl border border-slate-700/80 bg-[#050a14]/95 text-slate-200 shadow-2xl backdrop-blur-xl overflow-hidden"
+          className="fixed bottom-[calc(4.6rem+env(safe-area-inset-bottom))] sm:bottom-20 left-2.5 right-2.5 sm:right-auto sm:left-4 z-50 sm:w-[490px] max-h-[calc(100dvh-9.5rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] flex flex-col rounded-2xl border border-slate-700/80 bg-[#050a14]/95 text-slate-200 shadow-2xl backdrop-blur-xl overflow-hidden"
           role="dialog"
           aria-label="Developer terminal"
         >
@@ -188,7 +188,7 @@ export const DeveloperTerminal: React.FC = () => {
             </button>
           </div>
 
-          <div className="panel-scroll h-64 overflow-y-auto px-4 py-3 font-mono-code text-[11.5px] leading-relaxed space-y-2.5">
+          <div className="panel-scroll h-56 sm:h-64 flex-1 min-h-0 overflow-y-auto px-3.5 sm:px-4 py-3 font-mono-code text-[11px] sm:text-[11.5px] leading-relaxed space-y-2.5">
             {history.map((entry, idx) => (
               <div key={idx} className="space-y-0.5">
                 {entry.cmd && (
@@ -230,7 +230,7 @@ export const DeveloperTerminal: React.FC = () => {
               onChange={(e) => setInput(e.target.value)}
               placeholder="help | projects | skills | goto shilpa"
               aria-label="Terminal command input"
-              className="w-full bg-transparent font-mono-code text-xs text-slate-100 placeholder:text-slate-600 focus:outline-none"
+              className="w-full bg-transparent font-mono-code text-base sm:text-xs text-slate-100 placeholder:text-slate-600 focus:outline-none"
             />
           </form>
         </motion.div>

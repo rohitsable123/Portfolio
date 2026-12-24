@@ -38,7 +38,7 @@ export const Settings: React.FC = () => {
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: -8, scale: 0.98 }}
           transition={{ duration: 0.18 }}
-          className="fixed top-16 right-4 z-40 w-[300px] max-w-[calc(100vw-2rem)] rounded-2xl glass-panel-strong p-4 text-[var(--text-primary)]"
+          className="panel-scroll fixed top-[calc(4rem+env(safe-area-inset-top))] right-2.5 sm:right-4 z-40 w-[min(300px,calc(100vw-1.25rem))] max-h-[calc(100dvh-9rem-env(safe-area-inset-top)-env(safe-area-inset-bottom))] overflow-y-auto rounded-2xl glass-panel-strong p-4 text-[var(--text-primary)]"
           role="dialog"
           aria-label="Experience settings"
         >

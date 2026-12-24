@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   X,
@@ -18,6 +18,7 @@ export const ProjectPanel: React.FC = () => {
   const selectedProjectId = useWorldStore((s) => s.selectedProjectId);
   const setSelectedProjectId = useWorldStore((s) => s.setSelectedProjectId);
   const [shotIdx, setShotIdx] = useState(0);
+  const touchStartX = useRef<number | null>(null);
 
   const project = PROJECTS.find((p) => p.id === selectedProjectId) ?? null;
 
@@ -27,6 +28,16 @@ export const ProjectPanel: React.FC = () => {
 
   const currentShot = project ? project.screenshots[shotIdx] ?? project.screenshots[0] : null;
 
+  const goPrevShot = () => {
+    if (!project) return;
+    setShotIdx((i) => (i - 1 + project.screenshots.length) % project.screenshots.length);
+  };
+
+  const goNextShot = () => {
+    if (!project) return;
+    setShotIdx((i) => (i + 1) % project.screenshots.length);
+  };
+
   return (
     <AnimatePresence>
       {project && (
@@ -34,7 +45,7 @@ export const ProjectPanel: React.FC = () => {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          className="fixed inset-0 z-[55] flex items-center justify-center bg-slate-950/68 backdrop-blur-sm p-3 sm:p-6"
+          className="fixed inset-0 z-[55] flex items-center justify-center bg-slate-950/68 backdrop-blur-sm p-2.5 sm:p-6"
           onClick={() => setSelectedProjectId(null)}
           role="dialog"
           aria-modal="true"
@@ -46,11 +57,11 @@ export const ProjectPanel: React.FC = () => {
             exit={{ opacity: 0, y: 16, scale: 0.97 }}
             transition={{ duration: 0.22 }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-4xl max-h-[90vh] flex flex-col rounded-2xl glass-panel-strong overflow-hidden"
+            className="w-full max-w-4xl max-h-[92dvh] sm:max-h-[90vh] flex flex-col rounded-2xl glass-panel-strong overflow-hidden"
           >
             {/* Header */}
-            <div className="flex items-start justify-between gap-4 px-5 sm:px-7 py-4 border-b border-[var(--border-glass)]">
-              <div>
+            <div className="flex items-start justify-between gap-3 sm:gap-4 px-4 sm:px-7 py-3.5 sm:py-4 border-b border-[var(--border-glass)] shrink-0">
+              <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="font-mono-code text-[11px] uppercase tracking-[0.12em] text-[var(--text-muted)]">
                     {project.category}
@@ -80,12 +91,24 @@ export const ProjectPanel: React.FC = () => {
             </div>
 
             {/* Scrollable Body */}
-            <div className="panel-scroll overflow-y-auto px-5 sm:px-7 py-5 space-y-6">
-              {/* Screenshot viewer / clear placeholder */}
+            <div className="panel-scroll overflow-y-auto px-4 sm:px-7 py-4 sm:py-5 space-y-5 sm:space-y-6 flex-1 min-h-0">
+              {/* Screenshot viewer / clear placeholder (with mobile swipe support) */}
               {currentShot && (
-                <div className="relative rounded-xl border border-[var(--border-glass)] bg-[var(--surface-subtle)] overflow-hidden">
+                <div
+                  className="relative rounded-xl border border-[var(--border-glass)] bg-[var(--surface-subtle)] overflow-hidden"
+                  onTouchStart={(e) => {
+                    touchStartX.current = e.touches[0]?.clientX ?? null;
+                  }}
+                  onTouchEnd={(e) => {
+                    if (touchStartX.current === null || project.screenshots.length <= 1) return;
+                    const deltaX = (e.changedTouches[0]?.clientX ?? 0) - touchStartX.current;
+                    if (deltaX > 48) goPrevShot();
+                    else if (deltaX < -48) goNextShot();
+                    touchStartX.current = null;
+                  }}
+                >
                   {currentShot.url ? (
-                    <div className="w-full h-64 sm:h-[360px] flex items-center justify-center bg-stone-900/15 p-2.5">
+                    <div className="w-full h-52 sm:h-[360px] flex items-center justify-center bg-stone-900/15 p-2 sm:p-2.5">
                       <img
                         src={currentShot.url}
                         alt={`${project.name} — ${currentShot.label}`}
@@ -105,31 +128,23 @@ export const ProjectPanel: React.FC = () => {
                   )}
 
                   {project.screenshots.length > 1 && (
-                    <div className="flex items-center justify-between px-3 py-2 border-t border-[var(--border-glass)] bg-slate-950/25">
-                      <span className="text-[11px] text-[var(--text-muted)]">
+                    <div className="flex items-center justify-between gap-2 px-3 py-2 border-t border-[var(--border-glass)] bg-slate-950/25">
+                      <span className="text-[11px] text-[var(--text-muted)] truncate">
                         {shotIdx + 1} / {project.screenshots.length} · {currentShot.label}
                       </span>
-                      <div className="flex items-center gap-1">
+                      <div className="flex items-center gap-1 shrink-0">
                         <button
                           type="button"
-                          onClick={() =>
-                            setShotIdx(
-                              (i) =>
-                                (i - 1 + project.screenshots.length) %
-                                project.screenshots.length
-                            )
-                          }
-                          className="rounded-lg p-1 text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] cursor-pointer"
+                          onClick={goPrevShot}
+                          className="rounded-lg p-2 sm:p-1.5 text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] cursor-pointer"
                           aria-label="Previous screenshot"
                         >
                           <ChevronLeft className="h-4 w-4" />
                         </button>
                         <button
                           type="button"
-                          onClick={() =>
-                            setShotIdx((i) => (i + 1) % project.screenshots.length)
-                          }
-                          className="rounded-lg p-1 text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] cursor-pointer"
+                          onClick={goNextShot}
+                          className="rounded-lg p-2 sm:p-1.5 text-[var(--text-secondary)] hover:bg-[var(--surface-hover)] cursor-pointer"
                           aria-label="Next screenshot"
                         >
                           <ChevronRight className="h-4 w-4" />

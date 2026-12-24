@@ -2,7 +2,7 @@ import React, { useEffect } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { OVERVIEW_CAMERA } from '../data/locations';
 import { useWorldStore } from '../store/worldStore';
-import { useIsMobile } from '../hooks/useMediaHooks';
+import { useIsMobile, useViewport } from '../hooks/useMediaHooks';
 import { Atmosphere } from './Atmosphere';
 import { Lighting } from './Lighting';
 import { Island } from './Island';
@@ -46,13 +46,14 @@ const SceneContents: React.FC = () => {
 
 export const World: React.FC = () => {
   const isMobile = useIsMobile();
+  const { isPortrait } = useViewport();
   const highQuality = useWorldStore((s) => s.highQuality);
   const recruiterMode = useWorldStore((s) => s.recruiterMode);
   const setFallback2D = useWorldStore((s) => s.setFallback2D);
 
   return (
-      <div
-      className="absolute inset-0 w-full h-full"
+    <div
+      className="absolute inset-0 w-full h-full touch-none select-none"
       aria-label="Interactive 3D ancient Indian architectural portfolio world"
     >
       <Canvas
@@ -65,9 +66,9 @@ export const World: React.FC = () => {
             OVERVIEW_CAMERA.position.y,
             OVERVIEW_CAMERA.position.z,
           ],
-          fov: isMobile ? 52 : 42,
+          fov: isPortrait ? 56 : isMobile ? 50 : 42,
           near: 0.2,
-          far: 220,
+          far: 280,
         }}
         gl={{
           antialias: true,

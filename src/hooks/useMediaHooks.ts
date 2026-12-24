@@ -22,10 +22,46 @@ export function useIsMobile(): boolean {
   useEffect(() => {
     const check = () => setIsMobile(window.innerWidth < 768);
     window.addEventListener('resize', check);
-    return () => window.removeEventListener('resize', check);
+    window.addEventListener('orientationchange', check);
+    return () => {
+      window.removeEventListener('resize', check);
+      window.removeEventListener('orientationchange', check);
+    };
   }, []);
 
   return isMobile;
+}
+
+export function useViewport(): { width: number; height: number; aspect: number; isPortrait: boolean; isSmallScreen: boolean } {
+  const getState = () => {
+    if (typeof window === 'undefined') {
+      return { width: 1280, height: 720, aspect: 16 / 9, isPortrait: false, isSmallScreen: false };
+    }
+    const width = window.innerWidth;
+    const height = window.innerHeight || 1;
+    const aspect = width / height;
+    return {
+      width,
+      height,
+      aspect,
+      isPortrait: aspect < 0.9,
+      isSmallScreen: width < 640,
+    };
+  };
+
+  const [vp, setVp] = useState(getState);
+
+  useEffect(() => {
+    const check = () => setVp(getState());
+    window.addEventListener('resize', check);
+    window.addEventListener('orientationchange', check);
+    return () => {
+      window.removeEventListener('resize', check);
+      window.removeEventListener('orientationchange', check);
+    };
+  }, []);
+
+  return vp;
 }
 
 export function detectWebGLSupport(): boolean {

@@ -33,9 +33,15 @@ export const Fallback2D: React.FC = () => {
   const setFallback2D = useWorldStore((s) => s.setFallback2D);
 
   return (
-    <div className="absolute inset-0 flex flex-col items-center justify-center bg-[var(--bg-canvas)] arch-grid px-4 py-24 overflow-y-auto">
-      <div className="w-full max-w-4xl">
-        <div className="text-center mb-8">
+    <div
+      className="panel-scroll absolute inset-0 flex flex-col items-center bg-[var(--bg-canvas)] arch-grid px-3.5 sm:px-6 overflow-y-auto"
+      style={{
+        paddingTop: 'max(5.5rem, calc(env(safe-area-inset-top) + 4.5rem))',
+        paddingBottom: 'max(7rem, calc(env(safe-area-inset-bottom) + 6rem))',
+      }}
+    >
+      <div className="w-full max-w-4xl my-auto">
+        <div className="text-center mb-6 sm:mb-8">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-accent)] bg-amber-600/10 px-3 py-1 font-mono-code text-[10px] uppercase tracking-[0.14em] text-[var(--accent-cyan)]">
             <Monitor className="h-3 w-3" />
             Lightweight 2D Atlas
@@ -48,7 +54,7 @@ export const Fallback2D: React.FC = () => {
           </p>
         </div>
 
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4">
           {LOCATIONS.map((loc) => {
             const Icon = ICONS[loc.id];
             const isActive = activeLocation === loc.id;

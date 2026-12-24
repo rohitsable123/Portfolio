@@ -26,7 +26,7 @@ export const SecretModal: React.FC = () => {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 12, scale: 0.96 }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md rounded-2xl glass-panel-strong p-6"
+            className="panel-scroll w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-2xl glass-panel-strong p-5 sm:p-6"
           >
             <div className="flex items-start justify-between">
               <div className="flex items-center gap-2 text-[var(--accent-cyan)]">
